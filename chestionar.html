@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chestionar – Risipa Alimentară</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2d6a4f;
+    --green-light: #52b788;
+    --cream: #fefae0;
+    --brown: #774936;
+    --text: #1b1f1a;
+    --muted: #6b7c6e;
+    --border: #c9d8c5;
+    --error: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .hero {
+    background: var(--green);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(82,183,136,0.15);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(82,183,136,0.10);
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--green-light);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.95rem;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .form-wrap {
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 1.4rem;
+    margin-top: 2.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+  }
+  label.field-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  label.field-label span {
+    color: var(--error);
+    margin-left: 2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7c6e' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
+  /* Da/Nu + Radio groups */
+  .radio-group {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .radio-card {
+    flex: 1;
+    min-width: 80px;
+  }
+  .radio-card input[type="radio"] { display: none; }
+  .radio-card label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.18s;
+    user-select: none;
+    text-align: center;
+  }
+  .radio-card input:checked + label {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+  }
+  .radio-card label:hover {
+    border-color: var(--green-light);
+  }
+
+  /* Checkbox list for alimente */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.6rem;
+  }
+  .check-card {
+    position: relative;
+  }
+  .check-card input[type="checkbox"] { display: none; }
+  .check-card label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .check-card input:checked + label {
+    border-color: var(--green-light);
+    background: rgba(82,183,136,0.08);
+    color: var(--green);
+  }
+  .check-card label::before {
+    content: '';
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .check-card input:checked + label::before {
+    background: var(--green-light);
+    border-color: var(--green-light);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l3 3 5-6' stroke='white' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.35rem;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 2rem;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .submit-btn:hover { background: #1e5037; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* Success message */
+  #success-msg {
+    display: none;
+    background: #d8f3dc;
+    border: 1.5px solid var(--green-light);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  #success-msg .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  #success-msg h3 { color: var(--green); font-family: 'Playfair Display', serif; }
+  #success-msg p { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+  .field-error {
+    font-size: 0.78rem;
+    color: var(--error);
+    margin-top: 0.3rem;
+    display: none;
+  }
+  .field.has-error input,
+  .field.has-error select {
+    border-color: var(--error);
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">🌿 Studiu de impact</div>
+  <h1>Risipa Alimentară<br>în România</h1>
+  <p>Ajută-ne să înțelegem comportamentul de consum alimentar. Completarea durează ~2 minute.</p>
+</div>
+
+<div class="form-wrap">
+  <form id="chestionar" novalidate>
+
+    <!-- SECTION 1: DATE PERSONALE -->
+    <div class="section-label">Date personale</div>
+
+    <div class="field" id="f-nume">
+      <label class="field-label" for="nume">Nume Familie <span>*</span></label>
+      <input type="text" id="nume" name="nume" placeholder="ex. Popescu Ion">
+      <div class="field-error">Acest câmp este obligatoriu.</div>
+    </div>
+
+    <div class="field" id="f-varsta">
+      <label class="field-label">Grupa de vârstă <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="varsta" id="v1" value="sub 18"><label for="v1">Sub 18</label></div>
+        <div class="radio-card"><input type="radio" name="varsta" id="v2" value="18-30"><label for="v2">18–30</label></div>
+        <div class="radio-card"><input type="radio" name="varsta" id="v3" value="31-50"><label for="v3">31–50</label></div>
+        <div class="radio-card"><input type="radio" name="varsta" id="v4" value="peste 50"><label for="v4">Peste 50</label></div>
+      </div>
+      <div class="field-error">Selectați o grupă de vârstă.</div>
+    </div>
+
+    <div class="field" id="f-mediu">
+      <label class="field-label">Mediu de rezidență <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="mediu" id="m1" value="urban"><label for="m1">🏙 Urban</label></div>
+        <div class="radio-card"><input type="radio" name="mediu" id="m2" value="rural"><label for="m2">🌾 Rural</label></div>
+      </div>
+      <div class="field-error">Selectați mediul de rezidență.</div>
+    </div>
+
+    <div class="field" id="f-familie">
+      <label class="field-label" for="familie">Numărul de persoane din gospodărie <span>*</span></label>
+      <select id="familie" name="familie">
+        <option value="" disabled selected>Selectați...</option>
+        <option value="1">1 persoană</option>
+        <option value="2">2 persoane</option>
+        <option value="3">3 persoane</option>
+        <option value="4">4 persoane</option>
+        <option value="5">5 persoane</option>
+        <option value="6">6 sau mai multe</option>
+      </select>
+      <div class="field-error">Selectați numărul de persoane.</div>
+    </div>
+
+    <!-- SECTION 2: COMPORTAMENT -->
+    <div class="section-label">Comportament alimentar</div>
+
+    <div class="field" id="f-frecventa">
+      <label class="field-label">Cât de des aruncați alimente? <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="frecventa" id="fr1" value="zilnic"><label for="fr1">Zilnic</label></div>
+        <div class="radio-card"><input type="radio" name="frecventa" id="fr2" value="des"><label for="fr2">Des</label></div>
+        <div class="radio-card"><input type="radio" name="frecventa" id="fr3" value="rar"><label for="fr3">Rar</label></div>
+        <div class="radio-card"><input type="radio" name="frecventa" id="fr4" value="niciodata"><label for="fr4">Niciodată</label></div>
+      </div>
+      <div class="field-error">Selectați frecvența.</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Ce tipuri de alimente aruncați cel mai des?</label>
+      <div class="check-grid">
+        <div class="check-card"><input type="checkbox" id="al1" name="alimente[]" value="paine"><label for="al1">🍞 Pâine</label></div>
+        <div class="check-card"><input type="checkbox" id="al2" name="alimente[]" value="legume"><label for="al2">🥦 Legume</label></div>
+        <div class="check-card"><input type="checkbox" id="al3" name="alimente[]" value="fructe"><label for="al3">🍎 Fructe</label></div>
+        <div class="check-card"><input type="checkbox" id="al4" name="alimente[]" value="carne"><label for="al4">🥩 Carne</label></div>
+        <div class="check-card"><input type="checkbox" id="al5" name="alimente[]" value="lactate"><label for="al5">🧀 Lactate</label></div>
+        <div class="check-card"><input type="checkbox" id="al6" name="alimente[]" value="mancare gata"><label for="al6">🍱 Mâncare gata</label></div>
+        <div class="check-card"><input type="checkbox" id="al7" name="alimente[]" value="suc"><label for="al7">🧃 Băuturi</label></div>
+        <div class="check-card"><input type="checkbox" id="al8" name="alimente[]" value="conserve"><label for="al8">🥫 Conserve</label></div>
+      </div>
+    </div>
+
+    <div class="field" id="f-pierdere">
+      <label class="field-label" for="pierdere">Estimați pierderea lunară din risipă (RON) <span>*</span></label>
+      <input type="number" id="pierdere" name="pierdere" min="0" max="9999" placeholder="ex. 150">
+      <div class="hint">Valoarea aproximativă a alimentelor aruncate pe lună.</div>
+      <div class="field-error">Introduceți o valoare validă.</div>
+    </div>
+
+    <!-- SECTION 3: DA/NU -->
+    <div class="section-label">Obiceiuri</div>
+
+    <div class="field" id="f-lista">
+      <label class="field-label">Folosiți o listă de cumpărături? <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="lista" id="l1" value="1"><label for="l1">✅ Da</label></div>
+        <div class="radio-card"><input type="radio" name="lista" id="l0" value="0"><label for="l0">❌ Nu</label></div>
+      </div>
+      <div class="field-error">Selectați Da sau Nu.</div>
+    </div>
+
+    <div class="field" id="f-expirare">
+      <label class="field-label">Verificați data de expirare înainte de cumpărare? <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="expirare" id="e1" value="1"><label for="e1">✅ Da</label></div>
+        <div class="radio-card"><input type="radio" name="expirare" id="e0" value="0"><label for="e0">❌ Nu</label></div>
+      </div>
+      <div class="field-error">Selectați Da sau Nu.</div>
+    </div>
+
+    <div class="field" id="f-donare">
+      <label class="field-label">Ați fi dispus(ă) să donați surplus alimentar? <span>*</span></label>
+      <div class="radio-group">
+        <div class="radio-card"><input type="radio" name="donare" id="d1" value="1"><label for="d1">✅ Da</label></div>
+        <div class="radio-card"><input type="radio" name="donare" id="d0" value="0"><label for="d0">❌ Nu</label></div>
+      </div>
+      <div class="field-error">Selectați Da sau Nu.</div>
+    </div>
+
+    <button type="submit" class="submit-btn">Trimite răspunsul →</button>
+
+    <div id="success-msg">
+      <div class="icon">🌿</div>
+      <h3>Mulțumim pentru participare!</h3>
+      <p>Răspunsul tău a fost salvat cu succes în baza de date.</p>
+    </div>
+
+  </form>
+</div>
+
+<script>
+const form = document.getElementById('chestionar');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  // Validare
+  let valid = true;
+
+  const required = [
+    { id: 'f-nume', check: () => document.getElementById('nume').value.trim() !== '' },
+    { id: 'f-varsta', check: () => document.querySelector('input[name="varsta"]:checked') },
+    { id: 'f-mediu', check: () => document.querySelector('input[name="mediu"]:checked') },
+    { id: 'f-familie', check: () => document.getElementById('familie').value !== '' },
+    { id: 'f-frecventa', check: () => document.querySelector('input[name="frecventa"]:checked') },
+    { id: 'f-pierdere', check: () => document.getElementById('pierdere').value !== '' && parseFloat(document.getElementById('pierdere').value) >= 0 },
+    { id: 'f-lista', check: () => document.querySelector('input[name="lista"]:checked') },
+    { id: 'f-expirare', check: () => document.querySelector('input[name="expirare"]:checked') },
+    { id: 'f-donare', check: () => document.querySelector('input[name="donare"]:checked') },
+  ];
+
+  required.forEach(({ id, check }) => {
+    const el = document.getElementById(id);
+    const errEl = el.querySelector('.field-error');
+    if (!check()) {
+      el.classList.add('has-error');
+      if (errEl) errEl.style.display = 'block';
+      valid = false;
+    } else {
+      el.classList.remove('has-error');
+      if (errEl) errEl.style.display = 'none';
+    }
+  });
+
+  if (!valid) {
+    document.querySelector('.has-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Colectare date
+  const alimente = [...document.querySelectorAll('input[name="alimente[]"]:checked')]
+    .map(cb => cb.value).join(', ');
+
+  const data = {
+    nume: document.getElementById('nume').value.trim(),
+    varsta: document.querySelector('input[name="varsta"]:checked').value,
+    mediu: document.querySelector('input[name="mediu"]:checked').value,
+    familie: parseInt(document.getElementById('familie').value),
+    frecventa: document.querySelector('input[name="frecventa"]:checked').value,
+    alimente: alimente || 'niciuna',
+    pierdere: parseFloat(document.getElementById('pierdere').value),
+    lista: parseInt(document.querySelector('input[name="lista"]:checked').value),
+    expirare: parseInt(document.querySelector('input[name="expirare"]:checked').value),
+    donare: parseInt(document.querySelector('input[name="donare"]:checked').value),
+  };
+
+  const btn = form.querySelector('.submit-btn');
+  btn.textContent = 'Se trimite...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(' https://plural-dripping-crop.ngrok-free.dev/risipa/save.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+
+    if (json.success) {
+      form.querySelectorAll('input, select, button').forEach(el => el.disabled = true);
+      document.getElementById('success-msg').style.display = 'block';
+      document.getElementById('success-msg').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      throw new Error(json.error || 'Eroare server');
+    }
+  } catch (err) {
+    alert('Eroare la trimitere: ' + err.message);
+    btn.textContent = 'Trimite răspunsul →';
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
